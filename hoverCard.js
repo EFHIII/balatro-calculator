@@ -32,4 +32,19 @@ function noHoverCard(e) {
   e.target.style.transform = '';
 }
 
+document.addEventListener('pointerover', event => {
+  if(document.documentElement.lang !== 'zh-CN' || !event.target.matches('.jokerCard, .modifierCard, .jmodifierCard')) return;
+  if(event.target.dataset.scale === '2') return;
+
+  const tooltip = event.target.parentElement.querySelector(':scope > .tooltiptext');
+  if(!tooltip) return;
+
+  tooltip.style.removeProperty('--tooltip-offset-x');
+  const { left, right } = tooltip.getBoundingClientRect();
+  const gutter = 8;
+  const rightLimit = document.documentElement.clientWidth - gutter;
+  const offset = Math.max(0, gutter - left) + Math.min(0, rightLimit - right);
+  tooltip.style.setProperty('--tooltip-offset-x', `${offset}px`);
+});
+
 // onmousemove = 'hoverCard(event)' onmouseout = 'noHoverCard(event)'

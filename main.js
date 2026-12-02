@@ -191,7 +191,7 @@ function incrementLevel(inc, handIndex) {
   if(hand.level < 0) hand.level = 0;
   hand.mult = Math.max(1, hand.s_mult + (hand.level-1) * hand.l_mult);
   hand.chips = Math.max(0, hand.s_chips + (hand.level-1) * hand.l_chips);
-  div.children[2].innerText = 'lvl.'+hand.level;
+  div.children[2].innerText = levelLabel(hand.level);
   div.children[2].style.backgroundColor = hand.level === 1 ? handColors[0] : handColors[((Math.ceil(Math.abs(hand.level)/6)*6+hand.level+4)%6)+1];
   div.children[4].children[0].innerText = numberWithCommas(hand.chips);
   div.children[4].children[1].innerText = numberWithCommas(hand.mult);
@@ -298,7 +298,7 @@ function selectAll(div) {
 function addLvlText(handIndex) {
   const hand = hands[handIndex];
   const div = document.getElementById(hand.id);
-  div.children[2].innerText = 'lvl.'+hand.level;
+  div.children[2].innerText = levelLabel(hand.level);
 }
 
 const jokerValueHTML = document.getElementById('jokerVal');
@@ -408,10 +408,10 @@ for(let i = 0; i < hands.length; i++) {
   hands[i].played = 0;
   hands[i].playedThisRound = 0;
   handLevels.innerHTML += `<div class="handLevel" id="${hands[i].id}">
-    <span class="lvlBtn" title="played this round" onclick="togglePlayed(${i})">&nbsp;</span>
+    <span class="lvlBtn" data-i18n-title="played this round" onclick="togglePlayed(${i})">&nbsp;</span>
     <div style="float: left;">&nbsp;#<span contenteditable="true" class="handCount" onfocus="selectAll(this)" oninput="setPlayed(${i})">0</span></div>
-    <span contenteditable="true" class="handLvl" onfocus="removeLvlText(${i})" onblur="addLvlText(${i})" oninput="setLevel(${i})">lvl.1</span>
-    <span class="handName">${hands[i].name}</span>
+    <span contenteditable="true" class="handLvl" onfocus="removeLvlText(${i})" onblur="addLvlText(${i})" oninput="setLevel(${i})">${levelLabel(1)}</span>
+    <span class="handName" data-i18n>${hands[i].name}</span>
     <span class="levelStat">
       <span class="levelStatB">${hands[i].chips}</span>X<span class="levelStatR">${hands[i].mult}</span>
     </span>
@@ -422,7 +422,7 @@ for(let i = 0; i < hands.length; i++) {
     <span class="lvlBtn" onclick="incrementPlanet( 0, ${i})">0</span>
     <span class="lvlBtn" onclick="incrementPlanet( 1, ${i})">+</span>
     <span contenteditable="true" class="handLvl" oninput="setPlanet(${i})" onfocus="selectAll(this)">0</span>
-    <div style="display: flex;"><div style="color: #cef; width: 100%;">${hands[i].planet}</div><div style="width: 100%;">${hands[i].name}</div></dpv>
+    <div style="display: flex;"><div style="color: #cef; width: 100%;" data-i18n>${hands[i].planet}</div><div style="width: 100%;" data-i18n>${hands[i].name}</div></dpv>
   </div>`;
 }
 
@@ -547,7 +547,7 @@ function toggleCardModifier(name) {
 const cardsDiv = document.getElementById('cards');
 const jcardsDiv = document.getElementById('jokers');
 
-let highContrast = window.localStorage.hc === '1';
+let highContrast = readPreference('hc') === '1';
 if(highContrast) {
   highContrastDiv.innerText = 'X';
 }
@@ -578,7 +578,7 @@ function redrawCards() {
 
 function toggleContrast() {
     highContrast = !highContrast;
-    window.localStorage.setItem('hc', highContrast?1:0);
+    savePreference('hc', highContrast ? '1' : '0');
     if(highContrast) {
       highContrastDiv.innerText = 'X';
     }
@@ -626,19 +626,30 @@ function jokerString(i, j, modifiers) {
   return `${jmodifierClass}" style="mask-position:  -${71*j}px -${95*i}px; background: ${jmodifierPostString}${jmodifierString}url(assets/Jokers.png) -${71*j}px -${95*i}px"`;
 }
 
+function getJokerTooltip(i, j, jokerValue, language = calculatorLanguage) {
+  const english = jokerTexts[i]?.[j];
+  if(!english) return ['WIP', 'WIP'];
+
+  const chinese = language === 'zh-CN' ? zhJokers[english[0]] : undefined;
+  return chinese ? [chinese[0], chinese[1](jokerValue)] : [english[0], eval('`' + english[1] + '`')];
+}
+
 function jredrawCards() {
   let txt = '<div>';
   let count = 0;
+  const query = searchVal.trim().toLowerCase();
+  const matches = text => text.replace(/<[^>]+>/g, '').toLowerCase().includes(query);
   for(let i = 0; i < 16; i++) {
     if(i === 9) {i++;}
     for(let j = 0; j < 10; j++) {
-      const title = (jokerTexts.length > i && jokerTexts[i].length > j) ? jokerTexts[i][j][0] : 'WIP';
-      const description = (jokerTexts.length > i && jokerTexts[i].length > j) ? eval('`' + jokerTexts[i][j][1] + '`') : 'WIP';
-      if(title.toLowerCase().indexOf(searchVal.toLowerCase()) >= 0 || description.replace(/\<[^\>]+\>/g,'').toLowerCase().indexOf(searchVal.toLowerCase()) >= 0) {
+      const [title, description] = getJokerTooltip(i, j, jokerValue);
+      const englishName = jokerTexts[i]?.[j]?.[0] ?? 'WIP';
+      if(!query || matches(englishName) || matches(zhJokers[englishName]?.[0] ?? '') ||
+          matches(description) || (calculatorLanguage === 'zh-CN' && matches(getJokerTooltip(i, j, jokerValue, 'en')[1]))) {
         txt += `<div class='tooltip'><div class="jokerCard${jokerString(i, j, jmodifiers)} onclick="addJoker(${i}, ${j})" onmousemove = 'hoverCard(event)' onmouseout = 'noHoverCard(event)'></div><span class='tooltiptext'>` +
-        `<div class='title'>${title}</div><br style="display: none">` +
-        `<div class='desc'><span class='descContent'>${description}</span></span>` +
-        `</div></div>`;
+        `<span class='title'>${title}</span>` +
+        `<span class='desc'><span class='descContent'>${description}</span></span>` +
+        `</span></div>`;
         count++;
         if(count >= 10) {
           count = 0;
@@ -664,11 +675,8 @@ const handLimitDiv = document.getElementById('handLimit');
 let playfieldCards = {};
 
 function updateTooltips() {
-  for(let joker in playfieldJokers) {
-    let i = playfieldJokers[joker].type[0];
-    let j = playfieldJokers[joker].type[1];
-    let jokerValue = playfieldJokers[joker].value;
-    playfieldJokers[joker].tooltip = (jokerTexts.length > i && jokerTexts[i].length > j) ? [jokerTexts[i][j][0], eval('`' + jokerTexts[i][j][1] + '`')] : ['WIP', 'WIP'];
+  for(const joker of Object.values(playfieldJokers)) {
+    joker.tooltip = getJokerTooltip(...joker.type, joker.value);
   }
 }
 
@@ -686,7 +694,7 @@ function addJoker(i, j, sell = false) {
       value: jokerValue,
       sell: sell !== false ? sell : Math.floor((jokerPrice[i][j] + ((jmodifiers.foil || jmodifiers.holographic || jmodifiers.polychrome) ? 1 : 0)) / 2),
       string: jokerString(i, j, jmodifiers),
-      tooltip: (jokerTexts.length > i && jokerTexts[i].length > j) ? [jokerTexts[i][j][0], eval('`' + jokerTexts[i][j][1] + '`')] : ['WIP', 'WIP']
+      tooltip: getJokerTooltip(i, j, jokerValue)
     };
   }
 
@@ -752,8 +760,8 @@ function redrawPlayfield() {
   calculator();
 }
 
-function redrawPlayfieldHTML() {
-  compileHand();
+function redrawPlayfieldHTML(updateLink = true) {
+  if(updateLink) compileHand();
 
   let txt = '';
   for(let id of bestJokers) {
@@ -968,25 +976,27 @@ function modifyJoker(id) {
   modifyingJokerValDiv.innerText = playfieldJokers[modifyingJoker].value;
   modifyingJokerSellValDiv.innerText = playfieldJokers[modifyingJoker].sell;
 
-  const type = playfieldJokers[modifyingJoker].type;
-  if(jokerTexts[type[0]][type[1]][2]) {
+  updateModifyingJoker();
+}
+
+function updateModifyingJoker() {
+  const joker = playfieldJokers[modifyingJoker];
+  if(!joker) return;
+
+  const [i, j] = joker.type;
+  const [name, , valueLabel] = jokerTexts[i]?.[j] ?? [];
+  if(valueLabel) {
     modifyingJokerValueDiv.style.display = 'inline-block';
-    modifyingJokerValTxt.innerText = jokerTexts[type[0]][type[1]][2];
+    modifyingJokerValTxt.innerText = calculatorLanguage === 'zh-CN' ? zhJokers[name]?.[2] ?? valueLabel : valueLabel;
   }
   else {
     modifyingJokerValueDiv.style.display = 'none';
   }
 
-  updateModifyingJoker();
-}
-
-function updateModifyingJoker() {
-  if(!playfieldJokers.hasOwnProperty(modifyingJoker)) return;
-
-  modifyJokerDiv.innerHTML = `<div><div class='tooltip'><div data-scale='2' class="jokerCard${playfieldJokers[modifyingJoker].string} onmousemove = 'hoverCard(event)' onmouseout = 'noHoverCard(event)'></div>` +
+  modifyJokerDiv.innerHTML = `<div><div class='tooltip'><div data-scale='2' class="jokerCard${joker.string} onmousemove = 'hoverCard(event)' onmouseout = 'noHoverCard(event)'></div>` +
   `<span class='tooltiptext'>` +
-  `<span class='title'>${playfieldJokers[modifyingJoker].tooltip[0]}</span>` +
-  `<span class='desc'><span class='descContent'>${playfieldJokers[modifyingJoker].tooltip[1]}</span></span>` +
+  `<span class='title'>${joker.tooltip[0]}</span>` +
+  `<span class='desc'><span class='descContent'>${joker.tooltip[1]}</span></span>` +
   `</span>` +
   `</div></div>`;
 
@@ -1019,10 +1029,7 @@ function incrementModifyJokerValue(inc) {
   }
   modifyingJokerValDiv.innerText = joker.value;
 
-  let tmp = jokerValue;
-  jokerValue = joker.value;
-  joker.tooltip[1] = (jokerTexts.length > joker.type[0] && jokerTexts[joker.type[0]].length > joker.type[1]) ? eval('`' + jokerTexts[joker.type[0]][joker.type[1]][1] + '`') : 'WIP'
-  jokerValue = tmp;
+  joker.tooltip = getJokerTooltip(...joker.type, joker.value);
 
   redrawPlayfield();
   updateModifyingJoker();
@@ -1044,10 +1051,7 @@ function setModifyJokerValue() {
     joker.value = 0;
   }
 
-  let tmp = jokerValue;
-  jokerValue = joker.value;
-  joker.tooltip[1] = (jokerTexts.length > joker.type[0] && jokerTexts[joker.type[0]].length > joker.type[1]) ? eval('`' + jokerTexts[joker.type[0]][joker.type[1]][1] + '`') : 'WIP'
-  jokerValue = tmp;
+  joker.tooltip = getJokerTooltip(...joker.type, joker.value);
 
   if(willBlur) modifyingJokerValDiv.blur();
 
@@ -1092,11 +1096,8 @@ function setModifyJokerSellValue() {
 
 
 function updateJokerValue(joker) {
-  let tmp = jokerValue;
-  jokerValue = joker.value;
   joker.string = jokerString(joker.type[0], joker.type[1], joker.modifiers);
-  joker.tooltip[1] = (jokerTexts.length > joker.type[0] && jokerTexts[joker.type[0]].length > joker.type[1]) ? eval('`' + jokerTexts[joker.type[0]][joker.type[1]][1] + '`') : 'WIP';
-  jokerValue = tmp;
+  joker.tooltip = getJokerTooltip(...joker.type, joker.value);
 }
 
 function playHand() {
@@ -1267,3 +1268,18 @@ function setupWheelHandlers() {
 }
 
 setupWheelHandlers();
+
+localizePage();
+renderBestPlayName(hands.length - 1);
+languageSelect.addEventListener('change', () => {
+  calculatorLanguage = languageSelect.value;
+  localizePage();
+  for(let i = 0; i < hands.length; i++) addLvlText(i);
+  renderBestPlayName(Number(bestPlayNameDiv.dataset.handIndex));
+  updateTooltips();
+  updateModifyingJoker();
+  localizeBreakdown();
+  jredrawCards();
+  if(tasks === 0) redrawPlayfieldHTML(false);
+  savePreference(languagePreferenceKey, calculatorLanguage);
+});

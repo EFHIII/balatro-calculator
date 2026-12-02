@@ -9,3 +9,9 @@ You can also use this tool to try and conceive of your "perfect hand" to see wha
 Currently, a couple of the jokers may not work correctly, but most of them do.
 
 font used: https://managore.itch.io/m6x11
+
+Switch between English and Simplified Chinese from the left panel. Joker search accepts names in either language. The calculator uses your browser's language preferences until you choose a language.
+
+简体中文界面可在左栏切换。小丑牌支持中英文名称搜索。
+
+The Simplified Chinese interface uses a subset of Noto Sans SC Bold under the [SIL Open Font License](assets/NotoSansSC-OFL.txt).

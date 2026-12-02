@@ -256,6 +256,12 @@ const jokerRarity = [
 
 let playfieldJokers = {};
 
+function bloodstoneNumerator() {
+  return Object.values(playfieldJokers).some(joker =>
+    !joker.modifiers.disabled && joker.type[0] === 6 && joker.type[1] === 5
+  ) ? 2 : 1;
+}
+
 const jokerTexts = [
   [
     ['Joker', '${multc}+4${endc} Mult'],
@@ -287,7 +293,7 @@ const jokerTexts = [
     ['Banner', '${chipc}+30${endc} Chips for<br>each remaining<br>${numc}discard${endc}<br>${shadowc}(Currently ${chipc}+${jokerValue * 30}${endc} Chips)${endc}', 'Discards'],
     ['Mystic Summit', '${multc}+15${endc} Mult when<br>${numc}0${endc} discards<br>remaining' + toggleJokerc, 'Active?'],
     ['Marble Joker', 'Adds one ${numc}Stone${endc} card<br>to deck when<br>${numc}Blind${endc} is selected'],
-    ['Loyalty Card', '${prodc}4${endc} Mult every<br>${numc}6${endc} hands played<br>${shadowc}(${jokerValue % 6} remaining)${endc}', 'Remaining'],
+    ['Loyalty Card', '${prodc}4${endc} Mult every<br>${numc}6${endc} hands played<br>${shadowc}(${jokerValue < 0 ? "inactive" : jokerValue + " remaining"})${endc}', 'Remaining'],
     ['Hack', 'Retrigger<br>each played<br>${numc}2${endc}, ${numc}3${endc}, ${numc}4${endc}, or ${numc}5${endc}'],
     ['Misprint', '${multc}+0${endc} - ${multc}+23${endc} Mult'],
     ['Steel Joker', 'This Joker gains ${prodc}0.2${endc} Mult<br>for each ${numc}Steel Card${endc}<br>in your full deck<br>${shadowc}(Currently ${prodc}${Math.round((1 + jokerValue * 0.2) * 10) / 10}${endc} Mult)${endc}', 'Steel Cards'],
@@ -355,7 +361,7 @@ const jokerTexts = [
     ['Rough Gem', 'Played cards with<br>${diamondc} suit earn<br>${moneyc}$1${endc} when scored']
   ],
   [
-    ['Bloodstone', '${probc}${!playfieldJokers?1:Object.keys(playfieldJokers).reduceRight((b,a)=>b||(playfieldJokers[a].modifiers.disabled?false:playfieldJokers[a].type+"" === "6,5"), false) ? 2 : 1} in 2${endc} chance for<br>played cards with<br>${heartc} suit to give<br>${prodc}1.5${endc} Mult when scored'],
+    ['Bloodstone', '${probc}${bloodstoneNumerator()} in 2${endc} chance for<br>played cards with<br>${heartc} suit to give<br>${prodc}1.5${endc} Mult when scored'],
     ['Arrowhead', 'Played cards with<br>${spadec} suit give<br>${chipc}+50${endc} Chips when scored'],
     ['Onyx Agate', 'Played cards with<br>${clubc} suit give<br>${multc}+7${endc} Mult when scored'],
     ['Canio', 'This Joker gains ${prodc}1${endc} Mult<br>when a ${numc}face${endc} card<br>is destroyed<br>${shadowc}(Currently ${prodc}${1 + jokerValue}${endc} Mult)${endc}', 'Destroyed Face Cards'],

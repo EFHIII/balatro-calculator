@@ -15,6 +15,13 @@ const scoreChipsDiv = document.getElementById('scoreChips');
 const scoreMultDiv = document.getElementById('scoreMult');
 const chipIcon = '<span class="chipIcon"></span>';
 
+function renderBestPlayName(index) {
+  const hand = hands[index];
+  const color = hand.level === 1 ? handColors[0] : handColors[((Math.ceil(Math.abs(hand.level) / 6) * 6 + hand.level + 4) % 6) + 1];
+  bestPlayNameDiv.dataset.handIndex = index;
+  bestPlayNameDiv.innerHTML = `${translate(hand.name)}<span class="nameLvl" style="color: ${color}"> ${levelLabel(hand.level)}</span>`;
+}
+
 let optimizeJokers = true;
 let optimizeCards = true;
 const toggleJokerDiv = document.getElementById('toggleJokerBtn');
@@ -394,16 +401,15 @@ function workerMessage(msg) {
         return Object.keys(playfieldCards)[a[7]];
       });
 
+      renderBestPlayName(tmpTypeOfHand);
       if(tmpBestHighHand[0] === tmpBestLowHand[0] && tmpBestHighHand[1] === tmpBestLowHand[1]) {
         bestPlayScoreDiv.innerHTML = chipIcon + bigNumberWithCommas(tmpBestHighHand, true);
-        bestPlayNameDiv.innerHTML = hands[tmpTypeOfHand].name + `<span class="nameLvl" style="color: ${hands[tmpTypeOfHand].level === 1 ? handColors[0] : handColors[((Math.ceil(Math.abs(hands[tmpTypeOfHand].level)/6)*6+hands[tmpTypeOfHand].level+4)%6)+1]}"> lvl.${hands[tmpTypeOfHand].level}</span>`;
         scoreChipsDiv.innerText = numberWithCommas(tmpBestLowHand[2]);
         scoreMultDiv.innerText = bigNumberWithCommas(tmpBestLowHand[3]);
       }
       else {
         bestPlayScoreDiv.innerHTML = bigNumberWithCommas(tmpBestLowHand, true) + ' &lt;' + chipIcon + '&lt; ' + bigNumberWithCommas(tmpBestHighHand, true);
-        bestPlayScoreDiv.innerHTML += `<br><span class="EV">Long-term EV</span> ${bigNumberWithCommas(tmpMeanScore, true)}<br><span class="EV">Short-term EV</span> ${bigNumberWithCommas(tmpMedianScore, true)}<br>`;
-        bestPlayNameDiv.innerHTML = hands[tmpTypeOfHand].name + `<span class="nameLvl" style="color: ${hands[tmpTypeOfHand].level === 1 ? handColors[0] : handColors[((Math.ceil(Math.abs(hands[tmpTypeOfHand].level)/6)*6+hands[tmpTypeOfHand].level+4)%6)+1]}"> lvl.${hands[tmpTypeOfHand].level}</span>`;
+        bestPlayScoreDiv.innerHTML += `<br><span class="EV" data-i18n="Long-term EV">${translate('Long-term EV')}</span> ${bigNumberWithCommas(tmpMeanScore, true)}<br><span class="EV" data-i18n="Short-term EV">${translate('Short-term EV')}</span> ${bigNumberWithCommas(tmpMedianScore, true)}<br>`;
         scoreChipsDiv.innerText = '>' + numberWithCommas(tmpBestLowHand[2]);
         scoreMultDiv.innerText = '>' + bigNumberWithCommas(tmpBestLowHand[3]);
       }
@@ -427,8 +433,10 @@ function workerMessage(msg) {
   }
 }
 
+let breakdownDescriptions = [];
+
 function updateBreakdown(breakdown) {
-  breakdownHTML = '';
+  let breakdownHTML = '';
   let previousChips = 0;
   let previousMult = [0, 0];
   for(let line of breakdown) {
@@ -457,14 +465,19 @@ function updateBreakdown(breakdown) {
     }
     breakdownHTML += `<div class="breakdownLine"${line.hasOwnProperty('newCard') ? ' style="background-color: #fffa"' : (line.hasOwnProperty('retrigger') ? ' style="background-color: #fcc"' : ((line.hasOwnProperty('modifier') && line.modifier) ? ' style="background-color: #cdf"' : ''))}><div>` +
       breakdownCards +
-      `</div><span>` +
-      line.description +
-      `</span>` +
+      `</div><span class="breakdownDescription">${formatBreakdownDescription(line.description)}</span>` +
       breakdownScore +
       `</div>`;
   }
 
   tabs[3].innerHTML = breakdownHTML;
+  breakdownDescriptions = breakdown.map(line => line.description);
+}
+
+function localizeBreakdown() {
+  tabs[3].querySelectorAll('.breakdownDescription').forEach((element, index) => {
+    element.innerHTML = formatBreakdownDescription(breakdownDescriptions[index]);
+  });
 }
 
 function factorial(n) {

@@ -24,16 +24,22 @@
   <body>
     <div id="mainContainer">
       <div id="containerLeft">
+        <div class="languageControl">
+          <select id="languageSelect" aria-label="Language">
+            <option value="en" lang="en">English</option>
+            <option value="zh-CN" lang="zh-CN">简体中文</option>
+          </select>
+        </div>
         <div class="toggleArea" style="margin-bottom: 1em">
           <div id="toggleJoker" class="handLevel">
             <span id="toggleJokerBtn" class="lvlBtn" onclick="toggleJoker()">X</span>
-            <span class="handName">Optimize Jokers (slow)</span>
+            <span class="handName" data-i18n>Optimize Jokers (slow)</span>
           </div>
         </div>
         <div class="toggleArea" style="margin-bottom: 1em">
           <div id="toggleCard" class="handLevel">
             <span id="toggleCardBtn" class="lvlBtn" onclick="toggleCard()">X</span>
-            <span class="handName">Optimize Hand (slow)</span>
+            <span class="handName" data-i18n>Optimize Hand (slow)</span>
           </div>
         </div>
         <div id="jokerArea"></div>
@@ -51,33 +57,33 @@
         <div class="toggleArea" style="margin-bottom: 1em">
         <div id="toggleMinimize" class="handLevel">
           <span id="toggleMinimizeBtn" class="lvlBtn" onclick="toggleMinimize()">&nbsp;</span>
-          <span class="handName">Minimize Score</span>
+          <span class="handName" data-i18n>Minimize Score</span>
         </div>
         <div id="toggleTheFlint" class="handLevel">
           <span id="toggleTheFintBtn" class="lvlBtn" onclick="toggleTheFlint()">&nbsp;</span>
-          <span class="handName">The Flint</span>
+          <span class="handName" data-i18n>The Flint</span>
         </div>
         <div id="toggleTheEye" class="handLevel">
           <span id="toggleTheEyeBtn" class="lvlBtn" onclick="toggleTheEye()">&nbsp;</span>
-          <span class="handName">Can't play checked hands (The Eye)</span>
+          <span class="handName" data-i18n>Can't play checked hands (The Eye)</span>
         </div>
         <div id="togglePlasma" class="handLevel">
           <span id="togglePlasmaBtn" class="lvlBtn" onclick="togglePlasma()">&nbsp;</span>
-          <span class="handName">Plasma Deck</span>
+          <span class="handName" data-i18n>Plasma Deck</span>
         </div>
         <div id="toggleObservatory" class="handLevel">
           <span id="toggleObservatoryBtn" class="lvlBtn" onclick="toggleObservatory()">&nbsp;</span>
-          <span class="handName">Observatory</span>
+          <span class="handName" data-i18n>Observatory</span>
         </div>
         <div id="consumables" style="display: none"></div>
       </div>
       <a href="https://discord.gg/ARHq4BbyjY"><img src="assets/Discord-Logo-Color.svg" style="height: 48px; position: relative"></a>
-      <button type="button" class="resetBtn" onClick="playHand()">Play hand</button>
-      <button type="button" class="resetBtn" onClick="clearHand()">Clear hand</button>
-      <button type="button" class="resetBtn" onClick="resetHand()">Reset</button>
+      <button type="button" class="resetBtn" onClick="playHand()" data-i18n>Play hand</button>
+      <button type="button" class="resetBtn" onClick="clearHand()" data-i18n>Clear hand</button>
+      <button type="button" class="resetBtn" onClick="resetHand()" data-i18n>Reset</button>
       </div><div id="containerRight">
         <div class="menuBtns">
-          <span class="menuBtn" id="JokersBtn">Jokers</span><span class="menuBtn" id="CardsBtn">Cards</span><span class="menuBtn" id="HandsBtn">Hands</span><span class="menuBtn" id="BreakdownBtn">Breakdown</span><span class="menuBtn" id="ModifyJokerBtn" style="display: none;">Edit</span>
+          <span class="menuBtn" id="JokersBtn" data-i18n>Jokers</span><span class="menuBtn" id="CardsBtn" data-i18n>Cards</span><span class="menuBtn" id="HandsBtn" data-i18n>Hands</span><span class="menuBtn" id="BreakdownBtn" data-i18n>Breakdown</span><span class="menuBtn" id="ModifyJokerBtn" style="display: none;" data-i18n>Edit</span>
         </div>
         <div id="Jokers">
           <div style="text-align: center;">
@@ -85,7 +91,7 @@
               <span class="lvlBtn" onclick="incrementJokerCount(-1)">-</span>
               <span class="lvlBtn" onclick="incrementJokerCount( 0)">1</span>
               <span class="lvlBtn" onclick="incrementJokerCount( 1)">+</span>
-              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;">Count</span>
+              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;" data-i18n>Count</span>
               <span contenteditable="true" id="jokerCnt" class="handLvl" style="width: auto; padding-left: 0.25em; padding-right: 0.25em; min-width: 2.5em;" oninput="setJokerCount()" onfocus="selectAll(this)">1</span>
             </div>
           </div>
@@ -94,13 +100,13 @@
               <span class="lvlBtn" onclick="incrementJokerValue(-1)">-</span>
               <span class="lvlBtn" onclick="incrementJokerValue( 0)">0</span>
               <span class="lvlBtn" onclick="incrementJokerValue( 1)">+</span>
-              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;">Value</span>
+              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;" data-i18n>Value</span>
               <span contenteditable="true" id="jokerVal" class="handLvl" style="width: auto; padding-left: 0.25em; padding-right: 0.25em; min-width: 2.5em;" oninput="setJokerValue()" onfocus="selectAll(this)">0</span>
             </div>
           </div>
           <div style="text-align: center;">
             <div id="jokerSearch" class="handLevel" style="display: inline-block; width: auto; margin: 0.2em; min-width: 0">
-              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;">Search</span>
+              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;" data-i18n>Search</span>
               <input id="SearchVal" class="handLvl" type="text" oninput="searchJoker()" placeholder="Joker Name" style="width: auto; padding-left: 0.25em; padding-right: 0.25em; min-width: 2.5em;">
             </div>
           </div>
@@ -127,7 +133,7 @@
               <span class="lvlBtn" onclick="incrementCardCount(-1)">-</span>
               <span class="lvlBtn" onclick="incrementCardCount( 0)">1</span>
               <span class="lvlBtn" onclick="incrementCardCount( 1)">+</span>
-              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;">Count</span>
+              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;" data-i18n>Count</span>
               <span contenteditable="true" id="cardCnt" class="handLvl" style="width: auto; padding-left: 0.25em; padding-right: 0.25em; min-width: 2.5em;" oninput="setCardCount()" onfocus="selectAll(this)">1</span>
             </div>
           </div>
@@ -174,11 +180,11 @@
             </div>
           </div>
           <div id="cards" style="text-align: center"></div>
-          <div style="text-align: center;"><div class="handLevel"><span id="highContrastBtn" class="lvlBtn">&nbsp;</span><span class="handName">High Contrast</span></div></div>
+          <div style="text-align: center;"><div class="handLevel"><span id="highContrastBtn" class="lvlBtn">&nbsp;</span><span class="handName" data-i18n>High Contrast</span></div></div>
         </div>
         <div id="Hands">
           <div id="hands" style="text-align: center"></div>
-          <button type="button" class="resetBtn" onclick="invertPlayedHands()" style="margin-top:0.5em">Invert played hands</button>
+          <button type="button" class="resetBtn" onclick="invertPlayedHands()" style="margin-top:0.5em" data-i18n>Invert played hands</button>
         </div>
         <div id="Breakdown"></div>
         <div id="ModifyJoker">
@@ -196,7 +202,7 @@
               <span class="lvlBtn" onclick="incrementModifyJokerSellValue(-1)">-</span>
               <span class="lvlBtn" onclick="incrementModifyJokerSellValue( 0)">0</span>
               <span class="lvlBtn" onclick="incrementModifyJokerSellValue( 1)">+</span>
-              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;">Sell</span>
+              <span style="display: block; float: left; margin-left: 0.7em; margin-right:0.5em;margin-top: 0.125em;" data-i18n>Sell</span>
               <span contenteditable="true" id="modifyJokerSellVal" class="handLvl" style="width: auto; padding-left: 0.25em; padding-right: 0.25em; min-width: 2.5em;" oninput="setModifyJokerSellValue()">0</span>
             </div>
           </div>
@@ -220,11 +226,13 @@
       </div>
     </div><div id="footer">
         <a href='https://www.playbalatro.com/' alt='Balatro Website'><img src='assets/Balatro logo-new.png' style='height: 3em;'></a><br>
-        <a href='https://www.github.com/EFHIII/balatro-calculator'>view code on GitHub</a>
+        <a href='https://www.github.com/EFHIII/balatro-calculator' data-i18n>view code on GitHub</a>
     </div>
     <script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="saffronhaas" data-description="Support me on Buy me a coffee!" data-message="" data-color="#40DCA5" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
     <script type="text/javascript" src="hoverCard.js"></script>
     <script type="text/javascript" src="cards.js"></script>
+    <script type="text/javascript" src="locales/zh-CN.js"></script>
+    <script type="text/javascript" src="localization.js"></script>
     <script type="text/javascript" src="breakdown.js"></script>
     <script type="text/javascript" src="manageWorkers.js"></script>
     <script type="text/javascript" src="main.js"></script>
