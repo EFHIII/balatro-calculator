@@ -308,7 +308,7 @@ class Hand {
   breakdownPlusChips(cards, chips, modifier = false) {
     this.breakdown.push({
       cards: cards,
-      description: `${chipc}+${chips}${endc} Chips`,
+      description: ['chips', chips],
       chips: this.chips,
       mult: this.mult,
       modifier
@@ -318,7 +318,7 @@ class Hand {
   breakdownPlusMult(cards, mult, modifier = false) {
     this.breakdown.push({
       cards: cards,
-      description: `${multc}+${mult}${endc} Mult`,
+      description: ['mult', mult],
       chips: this.chips,
       mult: this.mult,
       modifier
@@ -328,7 +328,7 @@ class Hand {
   breakdownTimesMult(cards, mult, modifier = false) {
     this.breakdown.push({
       cards: cards,
-      description: `${prodc}${mult}${endc} Mult`,
+      description: ['timesMult', mult],
       chips: this.chips,
       mult: this.mult,
       modifier
@@ -432,7 +432,7 @@ class Hand {
             if(this.bd) {
               this.breakdown.push({
                 cards: [joker],
-                description: `${multc}+0${endc} - ${multc}+23${endc}`,
+                description: ['multRange', 0, 23],
                 chips: this.chips,
                 mult: this.mult
               });
@@ -805,7 +805,7 @@ class Hand {
               if(this.bd) {
                 this.breakdown.push({
                   cards: [card],
-                  description: `Lucky?`,
+                  description: 'Lucky?',
                   chips: this.chips,
                   mult: this.mult,
                   modifier: true
@@ -916,7 +916,7 @@ class Hand {
               if(this.bd) {
                 this.breakdown.push({
                   cards: [card, joker],
-                  description: `gain ${moneyc}$4${endc}`,
+                  description: ['gainMoney', 4],
                   chips: this.chips,
                   mult: this.mult
                 });
@@ -965,7 +965,7 @@ class Hand {
               if(this.bd) {
                 this.breakdown.push({
                   cards: [card, joker],
-                  description: `${probc}${this.chanceMultiplier >= 2 ? '' : 1 * this.chanceMultiplier + ' in 2 '}${endc}gain ${moneyc}$2${endc}`,
+                  description: ['gainMoney', 2, this.chanceMultiplier],
                   chips: this.chips,
                   mult: this.mult
                 });
@@ -1011,7 +1011,7 @@ class Hand {
                   else if(this.bd) {
                     this.breakdown.push({
                       cards: [card, joker],
-                      description: `${probc}${1 * this.chanceMultiplier} in 2${endc} ${prodc}1.5${endc}`,
+                      description: ['chanceTimesMult', this.chanceMultiplier, 1.5],
                       chips: this.chips,
                       mult: this.mult
                     });
@@ -1039,7 +1039,7 @@ class Hand {
                   else if(this.bd) {
                     this.breakdown.push({
                       cards: [card, joker],
-                      description: `${probc}${1 * this.chanceMultiplier} in 2${endc} ${prodc}1.5${endc}`,
+                      description: ['chanceTimesMult', this.chanceMultiplier, 1.5],
                       chips: this.chips,
                       mult: this.mult
                     });
@@ -1089,7 +1089,7 @@ class Hand {
             if(this.bd) {
               this.breakdown.push({
                 cards: [card, joker],
-                description: `gain ${chipc}+5${endc} Chips`,
+                description: ['gainChips', 5],
                 chips: this.chips,
                 mult: this.mult
               });
@@ -1150,7 +1150,7 @@ class Hand {
               if(this.bd) {
                 this.breakdown.push({
                   cards: [card, joker],
-                  description: `gain ${moneyc}$4${endc}`,
+                  description: ['gainMoney', 4],
                   chips: this.chips,
                   mult: this.mult
                 });
@@ -1177,7 +1177,7 @@ class Hand {
             if(this.bd) {
               this.breakdown.push({
                 cards: [card, joker],
-                description: `${probc}${this.chanceMultiplier >= 2 ? '' : 1 * this.chanceMultiplier + ' in 2 '}${endc}gain ${moneyc}$2${endc}`,
+                description: ['gainMoney', 2, this.chanceMultiplier],
                 chips: this.chips,
                 mult: this.mult
               });
@@ -1189,7 +1189,7 @@ class Hand {
             if(this.bd) {
               this.breakdown.push({
                 cards: [card, joker],
-                description: 'gain ${chipc}+5${endc} Chips',
+                description: ['gainChips', 5],
                 chips: this.chips,
                 mult: this.mult
               });
@@ -1222,7 +1222,7 @@ class Hand {
             if(this.bd) {
               this.breakdown.push({
                 cards: [card, joker],
-                description: 'gain ${chipc}+5${endc} Chips',
+                description: ['gainChips', 5],
                 chips: this.chips,
                 mult: this.mult
               });
@@ -1355,7 +1355,7 @@ class Hand {
       if(this.bd) {
         this.inHandBreakdown.push({
           cards: [card],
-          description: `${prodc}1.5${endc} Mult`,
+          description: ['timesMult', 1.5],
           chips: this.compiledInHandTimesMult,
           mult: this.compiledInHandPlusMult
         });
@@ -1374,7 +1374,7 @@ class Hand {
             if(this.bd) {
               this.inHandBreakdown.push({
                 cards: [card, joker],
-                description: `${multc}+${2 * (card[RANK] === ACE ? 11 : Math.min(10, card[RANK] + 2))}${endc} Mult`,
+                description: ['mult', 2 * (card[RANK] === ACE ? 11 : Math.min(10, card[RANK] + 2))],
                 chips: this.compiledInHandTimesMult,
                 mult: this.compiledInHandPlusMult
               });
@@ -1389,7 +1389,7 @@ class Hand {
             if(this.bd) {
               this.inHandBreakdown.push({
                 cards: [card, joker],
-                description: `${multc}+13${endc} Mult`,
+                description: ['mult', 13],
                 chips: this.compiledInHandTimesMult,
                 mult: this.compiledInHandPlusMult
               });
@@ -1405,7 +1405,7 @@ class Hand {
             if(this.bd) {
               this.inHandBreakdown.push({
                 cards: [card, joker],
-                description: `${prodc}1.5${endc} Mult`,
+                description: ['timesMult', 1.5],
                 chips: this.compiledInHandTimesMult,
                 mult: this.compiledInHandPlusMult
               });
@@ -1747,7 +1747,7 @@ class Hand {
         if(this.bd) {
           this.breakdown.push({
             cards: this.involvedCards,
-            description: 'The Fint',
+            description: 'The Flint',
             chips: this.compiledChips,
             mult: this.compiledMult.slice()
           });
@@ -1779,7 +1779,7 @@ class Hand {
           if(this.bd) {
             this.breakdown.push({
               cards: [joker],
-              description: `${chipc}+${(joker[VALUE] - extra) * 25}${endc} Chips`,
+              description: ['chips', (joker[VALUE] - extra) * 25],
               chips: this.compiledChips,
               mult: this.compiledMult.slice()
             });
@@ -1857,7 +1857,7 @@ class Hand {
           if(this.bd) {
             this.breakdown.push({
               cards: [joker],
-              description: `${chipc}+${joker[VALUE] * 8}${endc} Chips`,
+              description: ['chips', joker[VALUE] * 8],
               chips: this.compiledChips,
               mult: this.compiledMult.slice()
             });
@@ -2234,7 +2234,7 @@ class Hand {
         if(this.bd) {
           this.breakdown.push({
             cards: [card],
-            description: card[ENHANCEMENT] === STONE ? 'Stone' : `${rankNames[card[RANK]]} of ${card[ENHANCEMENT] === WILD ? 'Wild' : suitNames[card[SUIT]]}`,
+            description: card[ENHANCEMENT] === STONE ? 'Stone' : ['card', card[RANK], card[SUIT], card[ENHANCEMENT] === WILD],
             chips: this.chips,
             mult: this.mult,
             newCard: true
@@ -2288,7 +2288,7 @@ class Hand {
       if(this.bd) {
         this.breakdown.push({
           cards: [],
-          description: `Observatory: ${prodc}${1.5 ** ObservatoryScore}${endc} Mult`,
+          description: ['observatory', 1.5 ** ObservatoryScore],
           chips: this.chips,
           mult: this.mult
         });
@@ -2306,7 +2306,7 @@ class Hand {
       if(this.bd) {
         this.breakdown.push({
           cards: [],
-          description: `Plasma Deck`,
+          description: 'Plasma Deck',
           chips: normalizeBig(this.mult),//this.mult[0] * (10 ** this.mult[1]),
           mult: this.mult
         });

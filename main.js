@@ -547,7 +547,7 @@ function toggleCardModifier(name) {
 const cardsDiv = document.getElementById('cards');
 const jcardsDiv = document.getElementById('jokers');
 
-let highContrast = window.localStorage.hc === '1';
+let highContrast = readPreference('hc') === '1';
 if(highContrast) {
   highContrastDiv.innerText = 'X';
 }
@@ -578,7 +578,7 @@ function redrawCards() {
 
 function toggleContrast() {
     highContrast = !highContrast;
-    window.localStorage.setItem('hc', highContrast?1:0);
+    savePreference('hc', highContrast ? '1' : '0');
     if(highContrast) {
       highContrastDiv.innerText = 'X';
     }
@@ -647,9 +647,9 @@ function jredrawCards() {
       if(!query || matches(englishName) || matches(zhJokers[englishName]?.[0] ?? '') ||
           matches(description) || (calculatorLanguage === 'zh-CN' && matches(getJokerTooltip(i, j, jokerValue, 'en')[1]))) {
         txt += `<div class='tooltip'><div class="jokerCard${jokerString(i, j, jmodifiers)} onclick="addJoker(${i}, ${j})" onmousemove = 'hoverCard(event)' onmouseout = 'noHoverCard(event)'></div><span class='tooltiptext'>` +
-        `<div class='title'>${title}</div><br style="display: none">` +
-        `<div class='desc'><span class='descContent'>${description}</span></span>` +
-        `</div></div>`;
+        `<span class='title'>${title}</span>` +
+        `<span class='desc'><span class='descContent'>${description}</span></span>` +
+        `</span></div>`;
         count++;
         if(count >= 10) {
           count = 0;
@@ -976,8 +976,15 @@ function modifyJoker(id) {
   modifyingJokerValDiv.innerText = playfieldJokers[modifyingJoker].value;
   modifyingJokerSellValDiv.innerText = playfieldJokers[modifyingJoker].sell;
 
-  const [i, j] = playfieldJokers[modifyingJoker].type;
-  const [name, , valueLabel] = jokerTexts[i][j];
+  updateModifyingJoker();
+}
+
+function updateModifyingJoker() {
+  const joker = playfieldJokers[modifyingJoker];
+  if(!joker) return;
+
+  const [i, j] = joker.type;
+  const [name, , valueLabel] = jokerTexts[i]?.[j] ?? [];
   if(valueLabel) {
     modifyingJokerValueDiv.style.display = 'inline-block';
     modifyingJokerValTxt.innerText = calculatorLanguage === 'zh-CN' ? zhJokers[name]?.[2] ?? valueLabel : valueLabel;
@@ -986,16 +993,10 @@ function modifyJoker(id) {
     modifyingJokerValueDiv.style.display = 'none';
   }
 
-  updateModifyingJoker();
-}
-
-function updateModifyingJoker() {
-  if(!playfieldJokers.hasOwnProperty(modifyingJoker)) return;
-
-  modifyJokerDiv.innerHTML = `<div><div class='tooltip'><div data-scale='2' class="jokerCard${playfieldJokers[modifyingJoker].string} onmousemove = 'hoverCard(event)' onmouseout = 'noHoverCard(event)'></div>` +
+  modifyJokerDiv.innerHTML = `<div><div class='tooltip'><div data-scale='2' class="jokerCard${joker.string} onmousemove = 'hoverCard(event)' onmouseout = 'noHoverCard(event)'></div>` +
   `<span class='tooltiptext'>` +
-  `<span class='title'>${playfieldJokers[modifyingJoker].tooltip[0]}</span>` +
-  `<span class='desc'><span class='descContent'>${playfieldJokers[modifyingJoker].tooltip[1]}</span></span>` +
+  `<span class='title'>${joker.tooltip[0]}</span>` +
+  `<span class='desc'><span class='descContent'>${joker.tooltip[1]}</span></span>` +
   `</span>` +
   `</div></div>`;
 
@@ -1272,11 +1273,13 @@ localizePage();
 renderBestPlayName(hands.length - 1);
 languageSelect.addEventListener('change', () => {
   calculatorLanguage = languageSelect.value;
-  localStorage.setItem('balatro-calculator-language', calculatorLanguage);
   localizePage();
   for(let i = 0; i < hands.length; i++) addLvlText(i);
   renderBestPlayName(Number(bestPlayNameDiv.dataset.handIndex));
   updateTooltips();
+  updateModifyingJoker();
+  localizeBreakdown();
   jredrawCards();
   if(tasks === 0) redrawPlayfieldHTML(false);
+  savePreference(languagePreferenceKey, calculatorLanguage);
 });

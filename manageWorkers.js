@@ -433,8 +433,10 @@ function workerMessage(msg) {
   }
 }
 
+let breakdownDescriptions = [];
+
 function updateBreakdown(breakdown) {
-  breakdownHTML = '';
+  let breakdownHTML = '';
   let previousChips = 0;
   let previousMult = [0, 0];
   for(let line of breakdown) {
@@ -463,14 +465,19 @@ function updateBreakdown(breakdown) {
     }
     breakdownHTML += `<div class="breakdownLine"${line.hasOwnProperty('newCard') ? ' style="background-color: #fffa"' : (line.hasOwnProperty('retrigger') ? ' style="background-color: #fcc"' : ((line.hasOwnProperty('modifier') && line.modifier) ? ' style="background-color: #cdf"' : ''))}><div>` +
       breakdownCards +
-      `</div><span>` +
-      line.description +
-      `</span>` +
+      `</div><span class="breakdownDescription">${formatBreakdownDescription(line.description)}</span>` +
       breakdownScore +
       `</div>`;
   }
 
   tabs[3].innerHTML = breakdownHTML;
+  breakdownDescriptions = breakdown.map(line => line.description);
+}
+
+function localizeBreakdown() {
+  tabs[3].querySelectorAll('.breakdownDescription').forEach((element, index) => {
+    element.innerHTML = formatBreakdownDescription(breakdownDescriptions[index]);
+  });
 }
 
 function factorial(n) {

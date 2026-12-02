@@ -39,6 +39,14 @@ DYN_UI = {
   src: url('assets/m6x11plus.ttf') format('truetype');
 }
 
+@font-face {
+  font-family: 'Balatro Noto Sans SC';
+  src: url('assets/NotoSansSC-Bold-UI.woff') format('woff');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 body {
   background-color: #3a5055;
   color: #fff;
@@ -48,7 +56,8 @@ body {
 }
 
 html[lang="zh-CN"] body {
-  font-family: 'm6x11Plus', "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-family: 'Balatro Noto Sans SC', "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-weight: 700;
 }
 
 .languageControl {
@@ -64,6 +73,11 @@ html[lang="zh-CN"] body {
   padding: 0.2rem 0.35rem;
   font: inherit;
   font-family: 'm6x11Plus', "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+
+html[lang="zh-CN"] .languageControl select,
+.languageControl option[lang="zh-CN"] {
+  font-family: 'Balatro Noto Sans SC', "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 
 div {
@@ -130,6 +144,10 @@ html {
   min-width: 22em;
   max-width: calc(100% - 3em);
   white-space: nowrap;
+}
+
+html[lang="zh-CN"] .handLevel {
+  line-height: 1.1;
 }
 
 @media (min-width: 850px)  {
@@ -573,11 +591,41 @@ html {
   text-align: center;
 }
 
-html[lang="zh-CN"] .tooltiptext .desc {
+html[lang="zh-CN"] .tooltip .tooltiptext {
+  box-sizing: border-box;
   width: max-content;
-  max-width: min(16em, 55vw);
+  max-width: min(16em, 65vw);
+  transform: translateX(calc(-50% + var(--tooltip-offset-x, 0px)));
+}
+
+html[lang="zh-CN"] .modifierCard + .tooltiptext,
+html[lang="zh-CN"] .jmodifierCard + .tooltiptext {
+  left: 50%;
+  translate: none;
+}
+
+html[lang="zh-CN"] .tooltiptext .title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[lang="zh-CN"] .tooltiptext .desc {
+  display: block;
+  text-align: center;
   white-space: normal;
   line-height: 1.4;
+}
+
+html[lang="zh-CN"] .tooltiptext .descContent {
+  display: block;
+}
+
+.zhTooltipXMult {
+  background-color: #fe5f55;
+  color: #fff;
+  padding: 0 0.2em;
+  border-radius: 0.2em;
+  white-space: nowrap;
 }
 
 #cardsInHand .tooltip:last-child, #bestPlay .tooltip:last-child, #jokerArea .tooltip:last-child {
